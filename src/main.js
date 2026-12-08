@@ -32,6 +32,7 @@ import { VEH } from './ent/vehmodels.js';
 import { PERKS, BIZ, OPS } from './sys/progress.js';
 import { NPC, spawnEnemy } from './ent/actor.js';
 import { LOOKS } from './ent/human.js';
+import { Party } from './sys/party.js';
 import { Ext } from './sys/expansion.js';
 import { gunsmithMenu } from './sys/gunsmith.js';
 
@@ -39,7 +40,7 @@ window.G = G; window.THREE = THREE; G.input = input; G.POI = POI; G.applyCarMods
 const load = el('div', 'load', document.getElementById('ui'), 'Building Saint Vesper');
 function boot() {
   G.Vehicle = Vehicle; G.bark = bark; G.saves = new Saves(); G.settings = Object.assign({ sens: 1, invert: 0, master: .8, sfx: .9, music: .5, voice: .8, quality: 'high', traffic: 26, peds: 42, splitOn: 0 }, G.saves.settings());
-  G.gfx = new Gfx(document.getElementById('c')); G.phys = new Phys(); G.city = new City(G.phys).build(); G.scene.add(G.city.group); G.interiors = new Interiors(); G.fx = new FX(); G.cam = new Cam(); G.ctl = new PlayerCtl(); G.prog = new Prog(); G.hack = new Hack(); G.minigame = new Minigames(); G.traffic = new Traffic(); G.peds = new Peds(); G.police = new Police(); G.pick = new Pickups(); G.hud = new HUD(); G.flow = new Flow(); G.story = new Story(); G.dates = new Dates(); G.side = new Side(); G.menus = new Menus(); G.coop = new Coop(); G.net = new Net(); G.places = new Places(); initLoot(); initGear(); G.quests = new Quests(); G.ext = new Ext(); G.gunsmith = gunsmithMenu; G.VEH = VEH; Object.assign(G.menus, { PERKS, BIZ, OPS }); G.hackables = [];
+  G.gfx = new Gfx(document.getElementById('c')); G.phys = new Phys(); G.city = new City(G.phys).build(); G.scene.add(G.city.group); G.interiors = new Interiors(); G.fx = new FX(); G.cam = new Cam(); G.ctl = new PlayerCtl(); G.prog = new Prog(); G.hack = new Hack(); G.minigame = new Minigames(); G.traffic = new Traffic(); G.peds = new Peds(); G.police = new Police(); G.pick = new Pickups(); G.hud = new HUD(); G.flow = new Flow(); G.story = new Story(); G.dates = new Dates(); G.side = new Side(); G.menus = new Menus(); G.coop = new Coop(); G.net = new Net(); G.places = new Places(); initLoot(); initGear(); G.quests = new Quests(); G.ext = new Ext(); G.party = new Party(); G.gunsmith = gunsmithMenu; G.VEH = VEH; Object.assign(G.menus, { PERKS, BIZ, OPS }); G.hackables = [];
   input.init(document.getElementById('c')); if (G.settings.quality !== 'high') G.gfx.setQuality(G.settings.quality); G.titleS = { hour: 20.5 }; G.S = null; load.remove(); let n = null; try { n = sessionStorage.getItem('atg_load'); sessionStorage.removeItem('atg_load'); } catch (e) { /* storage blocked */ } const d = n && G.saves.read(n); if (d) { G.menus.begin(d); } else { G.menus.title(); if (location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) G.menus.sub('LAN co-op', p => G.menus.lanJoin(p)); } requestAnimationFrame(loop);
 }
 let last = 0, fpsT = 0, fpsN = 0;

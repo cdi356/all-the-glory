@@ -13,17 +13,14 @@ The app opens a launcher first (the same launcher as HERDFALL): **Play**, **Patc
 - **Pull request** and **Local folder** (developer mode): run any open pull request, or a checkout on your disk as it is (run `npm run build` there first).
 - Needs `git`, and the GitHub CLI (`gh`) for a private repository, the account and the pull request list. **Settings > Change GitHub account** signs in.
 
-## LAN co-op (laptop + desktop)
+## Multiplayer (same Wi-Fi)
 
-Both computers run `ALL THE GLORY.exe` and must be on the same Wi-Fi or router.
+Everyone runs the desktop app on the same Wi-Fi or router. Press **I** (inventory) and open the **Multiplayer** tab, or pick **Multiplayer** on the title screen. It lists everyone on the network with ALL THE GLORY open, and who is in whose party.
 
-1. **Host:** LAN co-op > **Host a game**. You get a 4-character code like `K7QX`.
-2. **Joiner:** LAN co-op > type the code (and a name) > **Join**, then pick a character.
-3. **Host:** press **Start: new game** or **Start: continue**. Everyone in the lobby drops in. Anyone can also join later, mid-game, with the same code.
-
-The first time, Windows asks about the firewall on both computers: allow ALL THE GLORY on **private** networks. If the code is not found, the host's screen shows its address under "Code not working?", and the joiner can type that address into the code box instead.
-
-The host runs the world and keeps the save. Up to three players. The joiner's own movement, driving, jumping and gunshots react instantly on their screen, and the connection survives bad Wi-Fi (important messages are never dropped). A friend without the .exe can open the host's address in Chrome or Edge.
+- **Invite to your party**: they get a **Join** button next to your name.
+- **Ask to join their party**: they get an **Accept** button next to your name (and **Decline**).
+- A party is up to three players. The leader's game is the one everyone plays, and the leader's save keeps the progress. Joining saves your own game first; **Leave party** takes you back to it.
+- Nobody showing up? Allow ALL THE GLORY through Windows Firewall on private networks, set the Wi-Fi to Private, and avoid school or hotel Wi-Fi (a phone hotspot works). The app uses UDP ports 47789 (finding each other) and TCP 5188-5199 (the game).
 
 ## What is in it
 
@@ -44,14 +41,6 @@ The host runs the world and keeps the save. Up to three players. The joiner's ow
 - **Things to do**: Vesper Coliseum arena, Foundry target range, Overdrive Motors dealership, taxi shifts, vigilante patrols, 14 stunt jumps, night market, teahouse, observatory, photo mode (O)
 - **Questlines**: Ranger Dale (Bigfoot), Roxy at the Velvet Ledger (the colonel's keycard, the armory), Nova's Legends (three legendary cars). **Eight secrets** to find
 - Dating, hideout, hacking, races, fixer gigs, golden ducks, casino, perks, cyberware, businesses
-
-## Internet co-op (swap codes)
-
-For players not on the same network: title screen > **Internet co-op**. The host sends a code in any chat, the joiner sends a reply code back. Uses a public STUN server; some strict networks block it.
-
-## Split-screen co-op
-
-Off by default. Turn it on in **Settings > Split-screen co-op**, then use the title screen button or pause > Co-op. Player 1 uses keyboard and mouse, others use a controller each (press Start to join).
 
 ## Develop
 

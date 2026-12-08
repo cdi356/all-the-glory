@@ -19,4 +19,12 @@ contextBridge.exposeInMainWorld('atgNative', {
   find: code => ipcRenderer.invoke('lan-find', code),
   fullscreen: on => ipcRenderer.invoke('fullscreen', on),
   quit: () => ipcRenderer.invoke('quit'),
+  // everyone on this Wi-Fi running the game: [{ id, name, ip, ver, party: { lead, leadName, members }, port }]
+  me: () => ipcRenderer.sendSync('lan-me'),
+  peers: () => ipcRenderer.invoke('lan-peers'),
+  onPeers: cb => ipcRenderer.on('lan-peers', (e, l) => cb(l || [])),
+  setParty: p => ipcRenderer.send('lan-party', p),
+  // t: 'invite' | 'ask' | 'accept' | 'decline' | 'cancel'; port: our LAN server when we host
+  send: (to, t, port) => ipcRenderer.invoke('lan-send', String(to || ''), String(t || ''), +port || 0),
+  onMsg: cb => ipcRenderer.on('lan-msg', (e, m) => cb(m)),
 });

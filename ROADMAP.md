@@ -11,6 +11,7 @@ Last reviewed: 2026-12-08, against `claude/admiring-clarke-0kw6ka` at `0d7e383`.
   - **Guns**: the 3D workbench fits sights, grips, magazines, stocks and finishes; the gunsmith keeps barrels, muzzles, underbarrels and ammo. 2.0 weapons are Street or Pro tier by price; the five storyline weapons are never loot
   - **Cars**: both rosters together, 2.0 cars get rarities automatically
   - **Co-op**: room-code LAN is the main one; the code-swap mode stays as **Internet co-op**
+- **Multiplayer is LAN only**: the Multiplayer tab (inventory, I) lists everyone on the Wi-Fi and their party, with Invite / Ask to join and Join / Accept. Room codes, Internet co-op and split-screen are gone from the menus (their code is still in the repo, unused)
 - **Launcher** (same as HERDFALL's) opens before the game: Stable = `main`, Latest = `dev`, plus pull requests and a local folder in developer mode
 - **Checked**: all 30 story missions, all 15 secret-storyline jobs and 4 of 5 questlines pass the scripted test ("Pink Tie" sticks in the test on the original v2 too). The desktop app runs: launcher, then Play opens the game
 - **Branches**: the merge and launcher are only on `claude/admiring-clarke-0kw6ka`. `main` and `dev` are still the old 2.0, so Stable and Latest download 2.0 until the work is merged
@@ -31,7 +32,7 @@ Problems and risks found in 2.0 before the merge. Recheck each one in the merged
 | A1 | **Title menu overflows at 1280x720**: "Controls" sits on top of the footer line and the list runs to the bottom edge | Visible on the first screen anyone sees. Laptops at 720p or with 150% scaling are common |
 | A2 | **Saves can be lost**: they live only in local storage (in the desktop app, its data folder; in a browser, that browser), with no export or import | Hours of progress can disappear without warning |
 | A3 | **No save version number**: old saves are upgraded by filling in missing top-level keys (`fix()` in `src/sys/progress.js`) | Fine so far, but any change to the shape of existing data (nested fields, renames) will break old saves without anyone noticing |
-| A4 | **Wi-Fi co-op has no reconnect**: a dropped connection means swapping codes again | Common on Wi-Fi. `v2-big-update` lets players rejoin mid-game with the room code, which may be enough if that becomes the only co-op |
+| A4 | **Co-op has no reconnect**: a dropped connection means swapping codes again | Common on Wi-Fi. `v2-big-update` lets players rejoin mid-game with the room code, which may be enough if that becomes the only co-op |
 | A5 | **Wi-Fi co-op over the internet uses STUN only (no relay)** | It fails on many home and mobile networks; the README warns about this, but players will still hit it |
 | A6 | **Wi-Fi co-op has never been tested automatically**: `tools/lantest.js` covers LAN only | New 2.0 network code with no regression check |
 | A7 | **Test the 2.0 content**: secret storylines, the gunsmith, hideout themes and furniture, new districts, city life events | Added in one large commit; none of it is in the scripted test |

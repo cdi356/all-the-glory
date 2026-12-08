@@ -36,7 +36,7 @@ function createLauncher() {
 function play(dir) {
   if (win) return { ok: true };
   try { lanCore = require(path.join(dir, 'tools/lan-core.js')); } catch (e) { return { ok: false, err: 'This version has no LAN relay (tools/lan-core.js): ' + e.message }; }
-  GAME = path.join(dir, 'dist/all-the-glory.html');
+  GAME = path.join(dir, 'dist/all-the-glory.html'); VER = versionOf(dir); me = null;
   createWindow(); const l = launcher; launcher = null; if (l) l.close();
   return { ok: true };
 }
@@ -50,7 +50,7 @@ function startLauncher() {
 }
 
 function createWindow() {
-  Menu.setApplicationMenu(null);
+  Menu.setApplicationMenu(null); startPresence();
   win = new BrowserWindow({
     width: 1600, height: 900, minWidth: 960, minHeight: 540, backgroundColor: '#06070a', title: 'ALL THE GLORY', autoHideMenuBar: true, show: false,
     icon: path.join(__dirname, 'icon.png'),
@@ -100,6 +100,40 @@ const findLan = c => new Promise(res => {
   const iv = setInterval(send, 350), to = setTimeout(() => finish(null), 7000);
 });
 ipcMain.handle('lan-find', (e, c) => findLan(c));
+
+// ---------------- who is on this Wi-Fi ----------------
+// Every app broadcasts who it is and its party every 2 s on UDP 47789 ("ATGP" + JSON). Invites, join requests and
+// answers go the same way ("ATGM" + JSON, with a "to" id), so two copies on one computer also hear each other.
+// the game version being played (commit hash), so the list can mark players on a different version
+const versionOf = dir => { try { return require('child_process').execFileSync('git', ['rev-parse', '--short=7', 'HEAD'], { cwd: dir, timeout: 5000, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true }).trim(); } catch (e) { /* no git */ } try { return JSON.parse(fs.readFileSync(path.join(dir, 'build-info.json'), 'utf8')).hash || ''; } catch (e) { return ''; } };
+const PRES = 47789; let VER = '';
+let pres = null, presT = null, me = null, myParty = { lead: null, members: [] }, seen = new Map();
+const cleanName = n => String(n || '').replace(/[^\w .'-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 16);
+function identity() {
+  if (me) return me; const c = readConfig(); if (!c.playerId) { c.playerId = require('crypto').randomUUID(); writeConfig(c); }
+  let nm = cleanName(c.name); if (!nm) { try { nm = cleanName(os.userInfo().username); } catch (e) { /* no user */ } }
+  return me = { id: c.playerId + (process.env.ATG_PLAYER ? '-' + process.env.ATG_PLAYER : ''), name: (process.env.ATG_PLAYER ? cleanName(process.env.ATG_PLAYER) : nm) || 'Player', ver: VER };
+}
+const pushPeers = () => { const now = Date.now(), list = []; for (const [id, p] of seen) { if (now - p.t > 7000) seen.delete(id); else list.push({ id, name: p.name, ip: p.ip, ver: p.ver, party: p.party, port: p.port }); } if (win && !win.isDestroyed()) win.webContents.send('lan-peers', list); return list; };
+function sendPres(kind, body) { if (!pres) return; const b = Buffer.from(kind + JSON.stringify(body)); for (const a of broadcasts()) try { pres.send(b, PRES, a); } catch (x) { /* no route */ } }
+function announce() { const m = identity(); sendPres('ATGP', { id: m.id, name: m.name, ver: VER, party: myParty, port: myParty.port || 0 }); pushPeers(); }
+function startPresence() {
+  if (pres) return; identity(); pres = dgram.createSocket({ type: 'udp4', reuseAddr: true });
+  pres.on('message', (b, r) => {
+    const t = b.toString(), k = t.slice(0, 4); let m; try { m = JSON.parse(t.slice(4)); } catch (e) { return; } if (!m || m.id === me.id && k === 'ATGP') return;
+    if (k === 'ATGP' && m.id) { const fresh = !seen.has(m.id); seen.set(m.id, { name: cleanName(m.name) || 'Player', ip: r.address, ver: String(m.ver || ''), party: m.party || {}, port: +m.port || 0, t: Date.now() }); if (fresh) pushPeers(); }
+    else if (k === 'ATGM' && m.to === me.id && m.from && m.from !== me.id && !got.has(m.n)) { got.set(m.n, Date.now()); for (const [q, t] of got) if (Date.now() - t > 60000) got.delete(q); const p = seen.get(m.from); if (win && !win.isDestroyed()) win.webContents.send('lan-msg', { t: String(m.t), from: m.from, name: p ? p.name : cleanName(m.name), ip: p ? p.ip : r.address, port: +m.port || 0 }); }
+  });
+  pres.on('error', () => { /* the list is a convenience; nothing else depends on it */ });
+  pres.bind(PRES, () => { try { pres.setBroadcast(true); } catch (x) { /* ok */ } announce(); });
+  presT = setInterval(announce, 2000);
+}
+ipcMain.on('lan-me', e => { e.returnValue = identity(); });
+ipcMain.on('lan-party', (e, p) => { myParty = { lead: String(p && p.lead || ''), leadName: cleanName(p && p.leadName), members: (p && Array.isArray(p.members) ? p.members : []).slice(0, 4).map(cleanName), port: +(p && p.port) || 0 }; announce(); });
+ipcMain.handle('lan-peers', () => pushPeers());
+// UDP can drop a packet: each message goes out three times with one id, and the receiver keeps only the first
+ipcMain.handle('lan-send', (e, to, t, port) => { const m = { to: String(to), from: identity().id, name: me.name, t: String(t), port: +port || 0, n: Math.random().toString(36).slice(2, 10) }; sendPres('ATGM', m); setTimeout(() => sendPres('ATGM', m), 300); setTimeout(() => sendPres('ATGM', m), 1000); return true; });
+const got = new Map();
 ipcMain.handle('quit', () => app.quit());
 ipcMain.handle('fullscreen', (e, on) => { if (win) win.setFullScreen(on === undefined ? !win.isFullScreen() : !!on); return win && win.isFullScreen(); });
 
@@ -129,4 +163,4 @@ if (process.env.ATG_E2E) app.whenReady().then(async () => {
 });
 else if (process.env.ATG_SELFTEST) app.whenReady().then(async () => { const h = await hostLan('T3ST'); const f = await findLan('T3ST'); const miss = await findLan('ZZZZ'); console.log('SELFTEST', JSON.stringify({ h, f, miss })); stopHost(); app.quit(); });
 else app.whenReady().then(startLauncher);
-app.on('window-all-closed', () => { if (launcher) return; stopHost(); app.quit(); });
+app.on('window-all-closed', () => { if (launcher) return; stopHost(); if (presT) clearInterval(presT); app.quit(); });
