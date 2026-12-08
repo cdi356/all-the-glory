@@ -60,6 +60,7 @@ export const LEGENDS = [
 ];
 // ---------------------------------------------------------------- runner
 export class Legends {
+  get lines() { return LEGENDS; } // for tests and the journal
   constructor() { this.its = []; this.marks = []; }
   st() { const S = G.S; S.legend = S.legend || {}; return S.legend; }
   init() { this.clear(); this.refresh(); }

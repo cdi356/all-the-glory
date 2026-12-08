@@ -22,17 +22,20 @@ Checked 2026-12-08:
 - A test merge of `v2-big-update` into `main` conflicts in 14 files, including the core ones (`city.js`, `citydata.js`, `flow.js`, `sim.js`, `combat.js`, `menus.js`, `hud.js`, `vehicle.js`, `vehmodels.js`, `main.js`)
 - Not covered by any automated check on either branch: side storylines, dates, side activities, the gun and car customization screens, co-op, and long free-roam sessions
 
-## Goal 1: one game again
+## Goal 1: one game again (merged 2026-12-08)
 
-Everything else waits on this, because any work done on one branch has to be redone on the other. Decisions first, then the merge:
+`v2-big-update` was the base, with all of 2.0 merged in. What was decided:
+- **Map**: 2.0's bigger city kept; v2's northern mainland (Fort Fortis, the scrub, Halfmoon Ridge, the bridge) moved 440 m north so the causeway starts at the new city edge. World radius 2400 -> 2900. The Foundry's district letter changed from F to K (F is Fort Fortis)
+- **Guns**: v2's 3D workbench handles sights, grips, magazines, stocks and finishes; the 2.0 gunsmith keeps barrels, muzzles, underbarrels and ammo. 2.0 weapons are tiered Street or Pro by price; the five storyline weapons are never loot
+- **Cars**: both rosters together; 2.0 cars get rarities automatically
+- **Co-op**: v2's room-code LAN is the main one; 2.0's code-swap co-op stays as **Internet co-op**
+- **Checked**: all 30 story missions, all 15 secret-storyline jobs and 4 of 5 questlines pass the scripted test. "Pink Tie" gets stuck in the test on the original v2 too (the test cannot tail a car)
 
-1. **Which base**: merge `v2-big-update` into `main`, or the other way round. Recommended: start from `v2-big-update` (its netcode, desktop app and outer world are the larger, harder-to-redo pieces) and bring 2.0's systems across one at a time
-2. **Guns**: one system, not two. Likely the v2 tiers and live workbench, with 2.0's extra part slots (muzzle, barrel, underbarrel, ammo) and finishes folded in
-3. **Cars**: combine the two rosters into one list with rarities, keep the 2.0 specials (VTOLs, bus, superbikes), and use the v2 garage for all of them
-4. **Co-op**: keep v2's room-code LAN and netcode. Decide whether 2.0's copy-the-code Wi-Fi co-op stays as the internet option, since room codes only work on the same network
-5. **World**: check that 2.0's four extra districts (which grow the city to 17 x 17) don't overlap where v2 put the desert, forest, base and park, and move things if they do
-6. **How it ships**: the `.exe` only, or the `.exe` plus the single HTML file
-7. After the merge: rerun the 30-mission test, play each district and outer area, and test co-op on two real computers
+Still to do:
+- **Launcher like Herdfall** (waiting for access to that repo)
+- Play-test on real hardware: the moved north, the new districts, both gun screens, co-op on two computers
+- Old 2.0 saves with optic, magazine or stock parts keep those effects and can stack with workbench attachments
+- Build the `.exe` on Windows (`npm run exe`)
 
 ## 1. Needs attention
 

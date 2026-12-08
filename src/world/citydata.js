@@ -3,13 +3,13 @@ export const N = 13, PITCH = 110, ROAD = 20, BLOCK = 90, HALF = 715, EDGE = 735,
 export const roadC = i => -HALF + i * PITCH;
 export const blockC = i => -660 + i * PITCH;
 const MAP0 = [
-  'HHHHHCCCCSSSS', 'HHHHHCCCCSSSS', 'HHHHNCCCCSSSS', 'SHHNNNDDDDSSS', 'SSNNNNDDDDSSS', 'SSNNNDDDDDDSS', 'SSNNPPDDDDDSS',
-  'SSBBPPDDDDCCS', 'BBBBNNNDDCCCS', 'BBBBNNNNCCSSS', 'BBSSSSNNRRRRR', 'SSSSSSRRRRRRR', 'SSSSRRRRRRRRR'];
+  'HHHHHCCCCSSSS', 'HHHHHCCCCSSSS', 'HHHHNCCCCSSSS', 'SHHNNNDDDDSSS', 'SSNNNNDDDDSSS', 'SSNNNDDDDDDSS', 'SSNNNPPPDDDSS',
+  'SSBBNPPPDDCCS', 'BBBBNPPPDCCCS', 'BBBBNNNNCCSSS', 'BBSSSSNNRRRRR', 'SSSSSSRRRRRRR', 'SSSSRRRRRRRRR'];
 // The 2.0 expansion adds EX rows of blocks to the north (negative j) and EX columns to the east (i >= 13).
 // Old block and road indices keep their coordinates, so roadC/blockC work unchanged with j < 0 and i > 12.
 export const EX = 4;
-const NORTH = ['GGGGPLLLLLTTTTTTT', 'GGGGLLLLPLLTTTTTT', 'GPGGLLLLLLTTTPTTT', 'GGGGHLLLLLTTTTTTF'];
-const EAST = ['TTTF', 'TTFF', 'TFFF', 'FFFF', 'FFFF', 'FFFF', 'PFFF', 'SFFF', 'SSFF', 'SSPF', 'RRFF', 'RRRF', 'RRRR'];
+const NORTH = ['GGGGPLLLLLTTTTTTT', 'GGGGLLLLPLLTTTTTT', 'GPGGLLLLLLTTTPTTT', 'GGGGHLLLLLTTTTTTK'];
+const EAST = ['TTTK', 'TTKK', 'TKKK', 'KKKK', 'KKKK', 'KKKK', 'PKKK', 'SKKK', 'SSKK', 'SSPK', 'RRKK', 'RRRK', 'RRRR'];
 export const MAP = [...NORTH, ...MAP0.map((r, j) => r + EAST[j])]; // MAP[j + EX][i]
 export const I0 = 0, I1 = N + EX - 1, J0 = -EX, J1 = N - 1; // block index ranges (inclusive)
 export const mapAt = (i, j) => { const r = MAP[j + EX]; return (r && r[i]) || null; };
@@ -20,13 +20,16 @@ export const NI0 = 0, NI1 = N + EX, NJ0 = -EX, NJ1 = N; // road node index range
 export const inCity = (x, z, m = 10) => beyond(x, z) < m;
 
 export const DISTRICTS = {
-  T: { name: 'Silicon Shoals', sub: 'Disrupting you since this morning', col: '#2a6a8a' }, L: { name: 'Lantern Quarter', sub: 'Old streets, new debts', col: '#8a3a2a' }, F: { name: 'The Foundry', sub: 'Smoke, steel and second chances', col: '#6a5a3a' }, G: { name: 'Greenway Hills', sub: 'Fresh air, fresher alibis', col: '#3a6a4a' },
+  T: { name: 'Silicon Shoals', sub: 'Disrupting you since this morning', col: '#2a6a8a' }, L: { name: 'Lantern Quarter', sub: 'Old streets, new debts', col: '#8a3a2a' }, K: { name: 'The Foundry', sub: 'Smoke, steel and second chances', col: '#6a5a3a' }, G: { name: 'Greenway Hills', sub: 'Fresh air, fresher alibis', col: '#3a6a4a' },
   D: { name: 'The Vault District', sub: 'Money lives here. You do not.', col: '#8a7a4a' }, N: { name: 'Neon Row', sub: 'Open all night. So are the wounds.', col: '#7a3a7a' },
   C: { name: 'Little Circuit', sub: 'Warranty void on every corner', col: '#2d6a72' }, S: { name: 'The Sprawl', sub: 'Rent is due', col: '#6a5a4a' },
   H: { name: 'Glory Heights', sub: 'Gated, guarded, guilty', col: '#4a6a44' }, R: { name: 'Rust Harbor', sub: 'Everything falls off the back of something', col: '#6a4a34' },
   P: { name: 'Saint Vesper Park', sub: 'Please do not feed the drones', col: '#3a6a3a' }, B: { name: 'Solvent Beach', sub: 'Come on in, the water is mostly water', col: '#8a7a5a' },
+  F: { name: 'Fort Fortis', sub: 'Restricted. Deadly force authorized. Gift shop closed.', col: '#6a6a5a' }, X: { name: 'Halfmoon Ridge Reserve', sub: 'Leave only footprints. Take only Bigfoot photos.', col: '#3a5a32' },
+  Y: { name: 'The Dry Margin', sub: 'Population: sand', col: '#a08a5a' }, W: { name: 'Northern Scrub', sub: 'Nothing up here but trailers and secrets', col: '#5a5a3a' },
 };
-export const districtAt = (x, z) => mapAt(Math.floor((x + HALF) / PITCH), Math.floor((z + HALF) / PITCH));
+let outerD = null; export const setOuterDistrict = f => { outerD = f; };
+export const districtAt = (x, z) => { const i = Math.floor((x + HALF) / PITCH), j = Math.floor((z + HALF) / PITCH); return mapAt(i, j) || (outerD ? outerD(x, z) : null); };
 // ---- points of interest. door is on the +z (south) face unless `open`
 export const POIS = [
   { id: 'bank', name: 'Aurelian Trust Tower', bx: 7, bz: 5, type: 'tower', icon: '$', col: '#ffd24a', interior: 'banklobby' },
@@ -75,9 +78,16 @@ export const POIS = [
   { id: 'safe1', name: 'Shoals Loft (safehouse)', bx: 12, bz: -3, w: 30, d: 26, h: 48, style: 1, color: '#30505e', sign: 'THE LOFTS', sc: '#7affff', icon: 'H', col: '#9affe0', interior: 'apartment', safe: 90000 },
   { id: 'safe2', name: 'Lantern Walk-up (safehouse)', bx: 6, bz: -4, w: 24, d: 22, h: 14, style: 4, color: '#6a3a2a', sign: 'ROOMS', sc: '#ffb03a', icon: 'H', col: '#9affe0', interior: 'apartment', safe: 45000 },
   { id: 'safe3', name: 'Foundry Bunker (safehouse)', bx: 16, bz: 10, w: 28, d: 24, h: 9, style: 5, color: '#4a4a40', sign: 'NO ENTRY', sc: '#ff8a3a', icon: 'H', col: '#9affe0', interior: 'apartment', safe: 65000 },
+  { id: 'spire', name: 'Halcyon Spire (Neuroplex HQ)', bx: 8, bz: 5, type: 'sky', h: 262, tone: '#5a8a9a', trim: '#4affff', icon: 'Z', col: '#4affff', interior: 'spire0', sign: 'NEUROPLEX' },
+  { id: 'goldtower', name: 'Goldman Tower', bx: 6, bz: 4, type: 'sky', h: 300, tone: '#8a7a5a', trim: '#ffd24a', icon: 'G', col: '#ffd24a', interior: 'gold0', sign: 'GOLDMAN' },
+  { id: 'velvet', name: 'The Velvet Ledger', bx: 4, bz: 3, w: 46, d: 38, h: 13, style: 5, color: '#2a1a22', sign: 'THE VELVET LEDGER', sc: '#ff4a8a', icon: 'V', col: '#ff4a8a', interior: 'velvet' },
+  { id: 'fortis', name: 'Fortis Command', x: 210, z: -1970, door: { x: 210, z: -1954.4 }, outer: true, icon: 'F', col: '#ff5040', interior: 'armory' },
+  { id: 'motel', name: 'Last Chance Motel', x: -1300, z: 585, door: { x: -1336.2, z: 591.4 }, outer: true, icon: 'M', col: '#ff5a8a', interior: 'motel' },
+  { id: 'bunker', name: 'Aurelian Deep Storage', x: -1905, z: 1965, door: { x: -1905, z: 1974.6 }, outer: true, icon: 'B', col: '#ffd24a', interior: 'bunker' },
+  { id: 'ranger', name: 'Halfmoon Ridge Ranger Station', x: 1965, z: -2535, door: { x: 1965, z: -2524.4 }, outer: true, icon: 'R', col: '#9aff6a', interior: 'ranger' },
   { id: 'chipshop', name: 'The Daemon Emporium', bx: 8, bz: 0, w: 26, d: 24, h: 14, style: 4, color: '#2a4a5a', sign: 'DAEMON EMPORIUM', sc: '#4ac8ff', icon: 'Q', col: '#4ac8ff', shop: 'chips' },
 ];
-export const POI = {}; for (const p of POIS) { POI[p.id] = p; p.x = blockC(p.bx); p.z = blockC(p.bz); p.door = { x: p.x, z: p.z + (p.d || 60) / 2 + 1.4 }; }
+export const POI = {}; for (const p of POIS) { POI[p.id] = p; if (p.outer) continue; p.x = blockC(p.bx); p.z = blockC(p.bz); p.door = { x: p.x, z: p.z + (p.d || 60) / 2 + 1.4 }; }
 POI.bank.door = { x: POI.bank.x, z: POI.bank.z + 29 }; POI.tvtower.door = { x: POI.tvtower.x, z: POI.tvtower.z + 11.5 }; POI.plant.door = { x: POI.plant.x - 12, z: POI.plant.z + 16.5 }; POI.docks.door = { x: POI.docks.x + 20, z: POI.docks.z - 9.5 }; POI.airfield.door = { x: POI.airfield.x, z: POI.airfield.z + 20 };
 export const BANK_ROOF = 232;
 export const SIGNS = ['NOODLES', 'BAIL BONDS', 'CHROME & CO', 'PAYDAY?', 'SUSHI-ISH', 'REGRET', 'TATTOO', 'LIVE BAIT', 'HOT TOFU', 'KARMA BANK', 'DENTIST 24H', 'LOAN SHARK', 'VAPE CHURCH', 'PIXEL BAR', 'MOTEL NO', 'GIGAWATT', 'ROBOWASH', 'CURRY UP', 'BIOHAZARD', 'EAT', 'WIFI', 'HOTEL', 'KARAOKE', 'DUMPLINGS', 'PSYCHIC', 'DONUT GOD', 'ILLEGAL?', 'OPEN', 'RAMEN RAM', 'BYTE ME', 'COIN LAUNDRY', 'PIZZA CRIME', 'SPA-GHETTI', 'ZZZ PODS', 'NEURO NAILS', 'FAX YOU', 'BOBA FRAUD', 'TAX DODGE', 'LUCKY 7', 'FISH?', 'GYM & TONIC', 'HACKSAW', 'COPY THAT', 'GOOD ENOUGH', 'SMOKE', 'MIRRORS', 'DISCO NAP', 'TOASTED', 'SOUP', 'ARCADIA', 'MEGA MEATS', 'CLONE ZONE', 'LAWYER?!', 'SHOES ONLY', 'WET MARKET', 'HALF OFF', 'THE OFFICE', 'FAKE ID', 'REAL ID', 'VESPER 1', 'SLEEP', 'PAY HERE', 'NOPE', 'AURELIAN'];

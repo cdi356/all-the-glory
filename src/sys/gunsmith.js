@@ -44,7 +44,8 @@ export const SKINS = {
   skin_rust: { name: 'Rust Harbor patina', price: 1500, col: '#b07a50', m: .5, r: .65 }, skin_bev: { name: "Bev's floral", price: 3200, col: '#ff9ac0', m: .2, r: .5 },
 };
 for (const k in SKINS) PARTS[k] = Object.assign({ slot: 'Finish', for: [...ALL, 'melee', 'launcher', 'special', 'signature'], desc: 'Cosmetic finish.' }, SKINS[k]);
-export const SLOTS = ['Muzzle', 'Barrel', 'Optic', 'Magazine', 'Underbarrel', 'Stock', 'Ammo', 'Finish'];
+export // Sights, magazines, stocks and finishes are fitted at the 3D workbench (src/ui/workbench.js); the gunsmith sells the rest.
+const SLOTS = ['Muzzle', 'Barrel', 'Underbarrel', 'Ammo'];
 const tcache = new Map();
 export function tune(base, mods) {
   if (!base) return base; const ids = Object.keys(mods || {}).filter(k => mods[k] && PARTS[k] && PARTS[k].fx).sort(); if (!ids.length) return base;
@@ -60,8 +61,8 @@ export function skinMesh(mesh, mods) {
 }
 // ---------------- UI ----------------
 export function gunsmithMenu(title = 'Gunsmith') {
-  const S = G.S, list = () => G.ctl.owned().filter(id => WEAPONS[id] && Object.keys(PARTS).some(k => fits(id, k)));
-  G.menus.shop(title, 'Pick a weapon to customize. Parts swap in a slot; finishes are cosmetic.', () => list().map(id => { const w = WEAPONS[id], o = S.weapons[id], n = Object.keys(o.mods || {}).filter(k => PARTS[k]).length; return { group: w.legend ? 'One of a kind' : w.cls[0].toUpperCase() + w.cls.slice(1), name: w.name + (o.lvl > 1 ? ' +' + (o.lvl - 1) : ''), desc: n ? Object.keys(o.mods).filter(k => PARTS[k]).map(k => `<span class="pill">${PARTS[k].name}</span>`).join('') : 'Stock.', sub: statLine(id, o), label: 'Customize', fn: () => setTimeout(() => partsMenu(id, title), 0) }; }));
+  const S = G.S, list = () => G.ctl.owned().filter(id => WEAPONS[id] && Object.keys(PARTS).some(k => SLOTS.includes(PARTS[k].slot) && fits(id, k)));
+  G.menus.shop(title, 'Barrels, muzzles, underbarrels and ammo. Sights, grips, magazines, stocks and finishes are fitted at a workbench.', () => list().map(id => { const w = WEAPONS[id], o = S.weapons[id], n = Object.keys(o.mods || {}).filter(k => PARTS[k]).length; return { group: w.legend ? 'One of a kind' : w.cls[0].toUpperCase() + w.cls.slice(1), name: w.name + (o.lvl > 1 ? ' +' + (o.lvl - 1) : ''), desc: n ? Object.keys(o.mods).filter(k => PARTS[k]).map(k => `<span class="pill">${PARTS[k].name}</span>`).join('') : 'Stock.', sub: statLine(id, o), label: 'Customize', fn: () => setTimeout(() => partsMenu(id, title), 0) }; }));
 }
 function statLine(id, o) { const d = tune(WEAPONS[id], o.mods || {}); if (d.melee) return `${Math.round(d.dmg)} dmg`; return `${Math.round(d.dmg)}${d.pellets > 1 ? 'x' + d.pellets : ''} dmg, ${d.rpm} rpm, ${d.mag} mag, ${Math.round(d.range)} m`; }
 function partsMenu(id, title) {
