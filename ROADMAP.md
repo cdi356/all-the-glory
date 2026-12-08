@@ -32,7 +32,7 @@ Checked 2026-12-08:
 - **Checked**: all 30 story missions, all 15 secret-storyline jobs and 4 of 5 questlines pass the scripted test. "Pink Tie" gets stuck in the test on the original v2 too (the test cannot tail a car)
 
 Still to do:
-- **Launcher like Herdfall** (waiting for access to that repo)
+- **Launcher**: done (copied from HERDFALL). **Latest** tracks a `dev` branch that does not exist yet; create one, or point it elsewhere in `electron/launcher-main.js` (TRACK)
 - Play-test on real hardware: the moved north, the new districts, both gun screens, co-op on two computers
 - Old 2.0 saves with optic, magazine or stock parts keep those effects and can stack with workbench attachments
 - Build the `.exe` on Windows (`npm run exe`)

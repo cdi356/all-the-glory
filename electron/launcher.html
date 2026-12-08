@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ALL THE GLORY launcher</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'self'">
+<style>
+:root{
+  --bg:#06070a;--panel:#0c0e12;--raise:#14171c;--line:#262a31;--line2:#3a332b;
+  --txt:#dfe3ea;--hi:#ffffff;--dim:#8a919c;--dim2:#8d826f;--red:#c8a02a;--red2:#ffd24a;--link:#ffd24a;
+  --good:#8fbf6a;--warn:#e8c43a;--bad:#ffd24a;
+  --ui:system-ui,-apple-system,'Segoe UI',sans-serif;--mono:ui-monospace,'SF Mono','Cascadia Mono',Consolas,Menlo,monospace;
+  --display:Impact,'Haettenschweiler','Arial Narrow Bold',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font:13px/1.4 var(--ui);user-select:none;-webkit-user-select:none;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font-family:inherit;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.app{display:flex;height:100%}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:#2e2924;border-radius:5px;border:2px solid var(--bg)}::-webkit-scrollbar-thumb:hover{background:#4a4038}
+
+/* sidebar */
+nav{width:200px;flex:none;display:flex;flex-direction:column;gap:4px;background:var(--panel);border-right:1px solid var(--line);padding:22px 14px 16px}
+.logo{font:400 30px/1 var(--display);letter-spacing:4px;color:var(--red2);padding:0 8px 22px}
+.tab{appearance:none;text-align:left;height:40px;padding:0 12px;border-radius:6px;border:0;cursor:pointer;font:600 14px var(--ui);background:transparent;color:var(--dim)}
+.tab:hover{color:var(--txt)}
+.tab.on{background:#241812;color:var(--hi);box-shadow:inset 3px 0 0 var(--red2)}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:10px;padding:0 8px}
+.badge{align-self:flex-start;font:600 10px/1 var(--ui);letter-spacing:1.2px;text-transform:uppercase;color:var(--warn);border:1px solid #6b5a1a;border-radius:3px;padding:5px 7px}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.avatar{width:30px;height:30px;flex:none;border-radius:50%;background:#2a1712;border:1px solid #5a2a1f;display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--link);font-size:12px}
+.who-txt{display:flex;flex-direction:column;min-width:0}
+.who-name{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who-sub{font-size:11px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+
+/* main column */
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.page{display:none;flex:1;min-height:0;flex-direction:column}
+.page.on{display:flex}
+.hero{height:46%;min-height:220px;flex:none;position:relative;background:#17110d;border-bottom:1px solid var(--line);overflow:hidden}
+.hero::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 24px),repeating-linear-gradient(90deg,rgba(255,255,255,.025) 0 1px,transparent 1px 24px)}
+.hero::after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 80% 10%,rgba(255,190,60,.16),transparent 60%),linear-gradient(transparent 40%,rgba(0,0,0,.45))}
+.hero-txt{position:absolute;left:32px;right:32px;bottom:28px;display:flex;flex-direction:column;gap:8px;z-index:1}
+.kicker{font:600 11px/1 var(--ui);letter-spacing:1.5px;text-transform:uppercase;color:var(--link)}
+.hero h1{margin:0;font:400 40px/1.08 var(--display);letter-spacing:1px;color:var(--hi);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.hero p{margin:0;max-width:560px;color:#c9bea9;font-size:13px;font-family:var(--mono)}
+.list-wrap{flex:1;min-height:0;padding:18px 32px 12px;display:flex;flex-direction:column;gap:8px}
+.list-head{display:flex;align-items:baseline;justify-content:space-between}
+h2{margin:0;font:600 11px/1 var(--ui);letter-spacing:1.5px;text-transform:uppercase;color:var(--dim)}
+.linkbtn{appearance:none;background:none;border:0;padding:0;color:var(--link);font-size:12px;cursor:pointer}
+.linkbtn:hover{color:#ffe08a}
+.list{overflow-y:auto;min-height:0;flex:1;user-select:text;-webkit-user-select:text}
+.item{display:flex;gap:14px;align-items:baseline;padding:8px 0;border-top:1px solid #201c18}
+.item .when{flex:none;width:150px;font:11px var(--mono);color:var(--dim2)}
+.item .text{min-width:0}
+.empty{color:var(--dim);padding:8px 0}
+.pagehead{padding:28px 32px 6px;display:flex;flex-direction:column;gap:8px}
+.pagehead h1{margin:0;font:400 32px/1 var(--display);letter-spacing:1px;color:var(--hi)}
+.pagehead p{margin:0;color:var(--dim)}
+.settings{padding:10px 32px 24px;display:flex;flex-direction:column;gap:20px;overflow-y:auto;max-width:700px}
+.chk{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.chk input{margin:2px 0 0;width:16px;height:16px;accent-color:var(--red);flex:none}
+.chk b{display:block;font-weight:600}
+.chk span span{color:var(--dim)}
+.field{display:flex;flex-direction:column;gap:6px}
+.field>span{color:var(--dim)}
+.text{height:36px;max-width:320px;background:#121110;border:1px solid var(--line2);border-radius:4px;color:var(--txt);padding:0 10px;font:14px var(--ui);user-select:text;-webkit-user-select:text}
+.text:focus{border-color:#6f5a48;outline:none}
+.text.need{border-color:var(--warn)}
+.rowx{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.input{flex:1;min-width:200px;height:36px;line-height:36px;background:#121110;border:1px solid var(--line2);border-radius:4px;color:var(--txt);padding:0 10px;font:12px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;user-select:text;-webkit-user-select:text}
+.btn{appearance:none;height:36px;padding:0 14px;background:#151412;border:1px solid var(--line2);color:var(--txt);border-radius:4px;cursor:pointer;font:600 13px var(--ui);white-space:nowrap}
+.btn:hover{background:#24211c;border-color:#5a5246}
+details summary{cursor:pointer;color:var(--txt);font-weight:600}
+details .rowx{margin-top:10px}
+.note{font-size:12px;color:var(--dim)}
+.note.bad{color:var(--bad)}
+.path{font:11px var(--mono);color:var(--dim2);word-break:break-all;user-select:text;-webkit-user-select:text}
+
+/* bottom bar */
+.bar{height:92px;flex:none;border-top:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:18px;padding:0 24px 0 20px;position:relative}
+.prof{appearance:none;display:flex;align-items:center;gap:12px;width:320px;flex:none;height:58px;padding:0 14px;background:var(--raise);border:1px solid var(--line2);border-radius:6px;cursor:pointer;text-align:left}
+.prof:hover{border-color:#5a4c3e}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.pt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.pn{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn span{font-weight:400;color:var(--dim)}
+.pv{font:12px var(--mono);color:#b8ad98;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.status b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status span{color:var(--dim);font-size:12px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.play{appearance:none;height:56px;min-width:188px;padding:0 26px;background:var(--red);border:1px solid var(--red2);border-radius:6px;color:#fff4ec;font:400 22px/1 var(--display);letter-spacing:2px;text-transform:uppercase;cursor:pointer;flex:none}
+.play:hover{background:#c2361f}
+.play:disabled{opacity:.55;cursor:default}
+.menu{position:absolute;left:20px;bottom:82px;width:400px;max-height:420px;overflow-y:auto;background:var(--raise);border:1px solid var(--line2);border-radius:8px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.55);display:none;flex-direction:column;gap:2px;z-index:5}
+.menu.on{display:flex}
+.opt{appearance:none;display:flex;gap:10px;align-items:flex-start;text-align:left;padding:9px 10px;border-radius:6px;border:0;cursor:pointer;background:transparent;font:13px var(--ui);width:100%}
+.opt:hover{background:#221a15}
+.opt.on{background:#2a1d16}
+.opt .dot{width:8px;height:8px;margin-top:5px}
+.opt .pv{font-size:11px}
+.mhead{padding:10px 10px 4px;font:600 10px/1 var(--ui);letter-spacing:1.4px;text-transform:uppercase;color:var(--warn)}
+.mnote{padding:8px 10px;color:var(--dim);font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav aria-label="Launcher">
+    <div class="logo">ALL THE GLORY</div>
+    <button class="tab on" data-page="play">Play</button>
+    <button class="tab" data-page="notes">Patch notes</button>
+    <button class="tab" data-page="settings">Settings</button>
+    <div class="side-foot">
+      <span class="badge" id="devBadge" hidden>Developer mode</span>
+      <div class="who">
+        <div class="avatar" id="avatar" aria-hidden="true">?</div>
+        <div class="who-txt"><span class="who-name" id="who">GitHub</span><span class="who-sub" id="whoSub">checking…</span></div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="main">
+    <section class="page on" id="page-play">
+      <div class="hero">
+        <div class="hero-txt">
+          <span class="kicker" id="heroKicker"></span>
+          <h1 id="heroTitle">ALL THE GLORY</h1>
+          <p id="heroSub"></p>
+        </div>
+      </div>
+      <div class="list-wrap">
+        <div class="list-head"><h2 id="newsHead">What's new</h2><button class="linkbtn" id="allNotes">All patch notes</button></div>
+        <div class="list" id="news"></div>
+      </div>
+    </section>
+
+    <section class="page" id="page-notes">
+      <div class="pagehead"><h1>Patch notes</h1><p id="notesSub">From merged pull requests, newest first. Each update shows its date and commit.</p></div>
+      <div class="list-wrap"><div class="list" id="allNews"></div></div>
+    </section>
+
+    <section class="page" id="page-settings">
+      <div class="pagehead"><h1>Settings</h1></div>
+      <div class="settings">
+        <div class="field">
+          <span>Your name</span>
+          <div class="rowx"><input class="text" id="name" maxlength="16" placeholder="Survivor" autocomplete="off" spellcheck="false"><span class="note" id="nameNote"></span></div>
+          <span class="note">What friends see in their list of players on the Wi-Fi and in your squad.</span>
+        </div>
+        <label class="chk"><input type="checkbox" id="devMode">
+          <span><b>Developer mode</b><span>Adds the Pull request and Local folder profiles. On by itself when you run the app from source or your GitHub account can push to the game's repository.</span></span>
+        </label>
+        <div class="field" id="localField">
+          <span>Local folder (developer)</span>
+          <div class="rowx"><div class="input" id="localDir">not set</div><button class="btn" id="browse">Browse…</button></div>
+          <span class="note" id="localNote">The Local folder profile runs this checkout as it is: no download, no git changes.</span>
+        </div>
+        <details>
+          <summary>Advanced</summary>
+          <div class="rowx"><button class="btn" id="cfg">Open config file</button><button class="btn" id="folder">Show game folder</button><button class="btn" id="change">Change GitHub account</button></div>
+          <p class="note" id="changeSub"></p>
+          <div class="path" id="path"></div>
+        </details>
+      </div>
+    </section>
+
+    <div class="bar">
+      <button class="prof" id="prof" aria-haspopup="listbox" aria-expanded="false">
+        <span class="dot" id="profDot"></span>
+        <span class="pt"><span class="pn" id="profName">…</span><span class="pv" id="profVer"></span></span>
+        <svg aria-hidden="true" width="12" height="8" viewBox="0 0 12 8"><path d="M1 7l5-5 5 5" fill="none" stroke="#8d826f" stroke-width="1.6"/></svg>
+      </button>
+      <div class="status"><b id="status">Loading…</b><span id="detail"></span></div>
+      <button class="play" id="play">Play</button>
+      <div class="menu" id="menu" role="listbox" aria-label="Profiles"></div>
+    </div>
+  </div>
+</div>
+<script src="launcher.js"></script>
+</body>
+</html>

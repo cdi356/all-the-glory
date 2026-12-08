@@ -8,7 +8,7 @@
     "dev": "node tools/serve.js --debug",
     "start": "node tools/serve.js",
     "app": "node tools/build.js && electron .",
-    "exe": "node tools/build.js && node tools/icon.js && electron-builder --win portable"
+    "exe": "node tools/build.js && node tools/icon.js && node electron/build-info.js && electron-builder --win portable"
   },
   "dependencies": {
     "three": "0.160.1"
@@ -30,6 +30,7 @@
       "electron/**",
       "dist/all-the-glory.html",
       "tools/lan-core.js",
+      "build-info.json",
       "package.json"
     ],
     "win": {
@@ -40,6 +41,7 @@
       "artifactName": "ALL THE GLORY.exe"
     },
     "asar": true,
-    "compression": "normal"
+    "compression": "normal",
+    "beforePack": "electron/build-info.js"
   }
 }

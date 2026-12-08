@@ -4,7 +4,14 @@ A 3D open-world crime comedy about hacking, rogue AI, stolen cars and taking dow
 
 ## Play
 
-Download **`ALL THE GLORY.exe`** (in `release/` after building) and double-click it. One file, nothing to install. The first launch takes a few seconds while it unpacks. A dedicated GPU is recommended; the game lowers its internal resolution on its own if the frame rate drops. F11 or Alt+Enter toggles fullscreen.
+Download **`ALL THE GLORY.exe`** (in `release/` after building) and double-click it. One file, nothing to install. A dedicated GPU is recommended. F11 or Alt+Enter toggles fullscreen.
+
+### The launcher
+
+The app opens a launcher first (the same launcher as HERDFALL): **Play**, **Patch notes** and **Settings** on the left, and at the bottom the **profile** (which version Play runs), its status and the **Play** button. Versions show as commit date and hash (`2026.12.08 · 1d71a1a`).
+- **Stable** (`main`) and **Latest** (`dev`): the first Play downloads the game from GitHub into the app's data folder (`%APPDATA%\ALL THE GLORY\game`) and later Plays update it. Offline, or if the download fails, it plays the copy bundled with the app.
+- **Pull request** and **Local folder** (developer mode): run any open pull request, or a checkout on your disk as it is (run `npm run build` there first).
+- Needs `git`, and the GitHub CLI (`gh`) for a private repository, the account and the pull request list. **Settings > Change GitHub account** signs in.
 
 ## LAN co-op (laptop + desktop)
 

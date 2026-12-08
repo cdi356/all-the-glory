@@ -1,15 +1,53 @@
-// ALL THE GLORY desktop app: one window running the game, plus the LAN server and room-code finder for co-op.
+// ALL THE GLORY desktop app. Opens the launcher first (launcher.html + launcher-main.js, the same launcher as HERDFALL:
+// profiles Stable/Latest/pull request/local folder, updates through git, patch notes). Play opens the game window from
+// the chosen version's folder, plus the LAN server and room-code finder for co-op.
 const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron');
 const path = require('path'), http = require('http'), fs = require('fs'), dgram = require('dgram'), os = require('os');
-const { attach, addresses } = require('../tools/lan-core.js');
+// the game files: the version the launcher picked (a git download in <userData>/game, or a local checkout); before Play,
+// the copy bundled with the app (packaged) or this checkout (running from source)
+const ROOT = path.join(__dirname, '..');
+let GAME = path.join(ROOT, 'dist/all-the-glory.html'), lanCore = null;
+const core = () => lanCore || (lanCore = require(path.join(ROOT, 'tools/lan-core.js')));
+const attach = (...a) => core().attach(...a), addresses = () => core().addresses();
 
 const DISC = 47788; // UDP port for "who has code ABCD?"
-const GAME = path.join(__dirname, '../dist/all-the-glory.html');
 app.commandLine.appendSwitch('disable-renderer-backgrounding');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
 app.commandLine.appendSwitch('enable-gpu-rasterization');
-let win = null;
+let win = null, launcher = null;
+
+// ---------------- launcher ----------------
+const CONF = () => path.join(app.getPath('userData'), 'desktop.json');
+const readConfig = () => { try { return JSON.parse(fs.readFileSync(CONF(), 'utf8')); } catch (e) { return {}; } };
+const writeConfig = c => { try { fs.mkdirSync(path.dirname(CONF()), { recursive: true }); fs.writeFileSync(CONF(), JSON.stringify(c)); } catch (e) { /* read-only disk */ } };
+function createLauncher() {
+  launcher = new BrowserWindow({
+    width: 1040, height: 640, minWidth: 860, minHeight: 560, maximizable: false, fullscreenable: false, backgroundColor: '#06070a', title: 'ALL THE GLORY', autoHideMenuBar: true, show: false,
+    icon: path.join(__dirname, 'icon.png'),
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true },
+  });
+  launcher.once('ready-to-show', () => launcher.show());
+  launcher.webContents.setWindowOpenHandler(({ url }) => { if (/^https:/.test(url)) shell.openExternal(url); return { action: 'deny' }; });
+  launcher.webContents.on('will-navigate', e => e.preventDefault());
+  launcher.on('closed', () => { launcher = null; if (!win) app.quit(); });
+  launcher.loadFile(path.join(__dirname, 'launcher.html'));
+}
+function play(dir) {
+  if (win) return { ok: true };
+  try { lanCore = require(path.join(dir, 'tools/lan-core.js')); } catch (e) { return { ok: false, err: 'This version has no LAN relay (tools/lan-core.js): ' + e.message }; }
+  GAME = path.join(dir, 'dist/all-the-glory.html');
+  createWindow(); const l = launcher; launcher = null; if (l) l.close();
+  return { ok: true };
+}
+function startLauncher() {
+  require('./launcher-main').init({
+    ipcMain, shell, userData: app.getPath('userData'), GAME: ROOT, readConfig, writeConfig, configFile: CONF,
+    openConfig: () => { if (!fs.existsSync(CONF())) writeConfig(readConfig()); shell.openPath(CONF()); },
+    onPlay: play, getWin: () => launcher, log: (...a) => { if (process.env.ATG_DEBUG) console.log('[atg]', ...a); },
+  });
+  createLauncher();
+}
 
 function createWindow() {
   Menu.setApplicationMenu(null);
@@ -90,5 +128,5 @@ if (process.env.ATG_E2E) app.whenReady().then(async () => {
   await sleep(500); app.quit();
 });
 else if (process.env.ATG_SELFTEST) app.whenReady().then(async () => { const h = await hostLan('T3ST'); const f = await findLan('T3ST'); const miss = await findLan('ZZZZ'); console.log('SELFTEST', JSON.stringify({ h, f, miss })); stopHost(); app.quit(); });
-else app.whenReady().then(createWindow);
-app.on('window-all-closed', () => { stopHost(); app.quit(); });
+else app.whenReady().then(startLauncher);
+app.on('window-all-closed', () => { if (launcher) return; stopHost(); app.quit(); });
